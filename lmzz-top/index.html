@@ -18,37 +18,38 @@
       allow="autoplay"
     ></iframe>
 
-    <!-- Zero-spoiler: hidden until the visitor discovers at least 1 Easter egg -->
-    <button
-      id="collection-pill"
-      class="collection-pill"
-      type="button"
-      hidden
-      aria-label="打开彩蛋图鉴"
-    >
-      <span class="pill-dot" aria-hidden="true"></span>
-      <span id="pill-text" class="mono tabular">彩蛋 1 / 9</span>
-    </button>
+    <!-- Zero-spoiler: hidden until ≥1 entry is recorded; tucked at edge until pointer approaches -->
+    <div id="edge-dock" class="edge-dock" hidden>
+      <button
+        id="edge-trigger"
+        class="edge-trigger"
+        type="button"
+        aria-label="索引"
+      >
+        <span id="dot-matrix" class="dot-matrix" aria-hidden="true"></span>
+        <span id="edge-count" class="edge-count mono tabular">01/09</span>
+      </button>
+    </div>
 
-    <!-- Transient discovery / clear toast -->
+    <!-- Transient zero-spoiler status toast -->
     <div id="hub-toast" class="hub-toast" role="status" aria-live="polite" hidden></div>
 
-    <!-- Gallery-White Easter Egg Collection Drawer -->
+    <!-- Gallery-White Minimal Index Drawer -->
     <dialog id="collection-dialog" class="collection-dialog" aria-labelledby="collection-title">
       <div class="collection-card">
         <div class="collection-head">
           <div>
-            <h2 id="collection-title" class="collection-title">lmzz.top · 空白页盲盒图鉴</h2>
-            <p id="collection-sub" class="collection-sub mono tabular">已发现 0 / 9 · 已通关 0 / 9</p>
+            <h2 id="collection-title" class="collection-title">lmzz.top · 索引</h2>
+            <p id="collection-sub" class="collection-sub mono tabular">已收录 0 / 9 · 已完成 0 / 9</p>
           </div>
-          <button id="btn-close-dialog" class="close-btn" type="button" aria-label="关闭图鉴">✕</button>
+          <button id="btn-close-dialog" class="close-btn" type="button" aria-label="关闭">✕</button>
         </div>
 
         <div id="collection-grid" class="collection-grid"></div>
 
         <div class="collection-footer">
-          <button id="btn-next-box" class="btn-primary" type="button">抽下一个盲盒</button>
-          <button id="btn-reset-progress" class="btn-ghost" type="button">重置图鉴</button>
+          <button id="btn-next-box" class="btn-primary" type="button">切换页面</button>
+          <button id="btn-reset-progress" class="btn-ghost" type="button">重置记录</button>
         </div>
       </div>
     </dialog>

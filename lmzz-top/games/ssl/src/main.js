@@ -3,7 +3,7 @@ import { LEVELS } from './levels.js';
 import { sound } from './audio.js';
 
 const CRACK_CLICKS = 6;
-const GLITCH_LABELS = ['TLS::OPTIC_PORT_OPENING', 'TLS::PRISM_BENCH_DETECTED', 'TLS::UNLOCKING_GRID_443'];
+const GLITCH_LABELS = ['NET::ERR_CERT_AUTHORITY_INVALID', 'ERR_SSL_PINNED_KEY_NOT_IN_CERT_CHAIN', 'TLS_HANDSHAKE_RETRY'];
 const notifyHub = createHubNotifier('ssl');
 const loadSceneModule = createLazyLoader(() => import('./scene.js'));
 const $ = (id) => document.getElementById(id);
@@ -28,6 +28,7 @@ class SSLOpticGame {
 
     this.reducedMotion = watchReducedMotion((v) => { this.reducedMotion = v; });
     this.crackCount = 0;
+    this.crackDecayTimer = 0;
     this.awakening = false;
     this.awakened = false;
     this.scene3d = null;
@@ -44,10 +45,9 @@ class SSLOpticGame {
 
   _bindEvents() {
     const trigger = () => { if (!this.awakened && !this.awakening) this.handleDisguiseClick(); };
-    this.el.card.addEventListener('click', trigger);
-    this.el.card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); }
-    });
+    // Strictly require clicking the broken padlock or error code (not warning text)
+    this.el.padlock.addEventListener('click', trigger);
+    this.el.codeWrap.addEventListener('click', trigger);
     this.el.reset.addEventListener('click', () => this.resetCurrentStage());
     this.el.mute.addEventListener('click', () => this.toggleMute());
     this.el.replay.addEventListener('click', () => this.restartChallenge());
@@ -62,18 +62,30 @@ class SSLOpticGame {
 
   handleDisguiseClick() {
     this.crackCount += 1;
+    clearTimeout(this.crackDecayTimer);
     // Silently preload Three.js & OpticalScene on Click 1 (zero WebGL/rAF on initial load)
     if (this.crackCount === 1) loadSceneModule().catch(() => {});
 
     if (this.crackCount < CRACK_CLICKS) {
+      this.crackDecayTimer = setTimeout(() => {
+        if (!this.awakened && !this.awakening) {
+          this.crackCount = 0;
+          delete this.el.card.dataset.crack;
+          this.el.code.textContent = 'NET::ERR_CERT_DATE_INVALID';
+          this.el.codeWrap.classList.remove('is-flash');
+        }
+      }, 6000);
+
+      // Click 1 stays completely silent & static
+      if (this.crackCount === 1) return;
+
       sound.playCrack(this.crackCount);
       this.el.card.dataset.crack = String(this.crackCount);
       this.el.padlock.classList.remove('is-shudder');
       void this.el.padlock.offsetWidth;
       this.el.padlock.classList.add('is-shudder');
-      this._spawnCodeSparks(4 + this.crackCount * 2);
-
       if (this.crackCount >= 3) {
+        this._spawnCodeSparks(4 + this.crackCount * 2);
         this.el.codeWrap.classList.add('is-flash');
         this.el.code.textContent = GLITCH_LABELS[this.crackCount - 3] || 'NET::ERR_CERT_DATE_INVALID';
         setTimeout(() => {

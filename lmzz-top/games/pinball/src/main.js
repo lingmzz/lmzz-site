@@ -8,12 +8,12 @@ const TOTAL_BALLS = 3;
 const CLEAR_SCORE_THRESHOLD = 3000;
 
 const DISGUISE_STEPS = [
-  { msg: '找不到任何结果。', tone: '', tilt: '-0.4deg', chars: 0 },
-  { msg: '真的什么都搜不到。', tone: '', tilt: '-1.4deg', chars: 0 },
-  { msg: '别再搜了，这里什么也没有。', tone: 'warn', tilt: '2.2deg', chars: 2 },
-  { msg: '搜索框底部好像裂开了…', tone: 'warn', tilt: '-3.5deg', chars: 5 },
-  { msg: '字符正在往下掉…', tone: 'critical', tilt: '4.8deg', chars: 9 },
-  { msg: '200 OK · 弹珠台已展开', tone: 'warn', tilt: '0deg', chars: 12 }
+  { msg: '未找到与查询相符的结果。', tone: '', tilt: '0deg', chars: 0, silent: true },
+  { msg: '未找到相关结果。', tone: '', tilt: '-0.8deg', chars: 0, silent: false },
+  { msg: '0 条结果（0.00 秒）', tone: 'warn', tilt: '1.6deg', chars: 2, silent: false },
+  { msg: '索引无响应。', tone: 'warn', tilt: '-2.8deg', chars: 5, silent: false },
+  { msg: '查询缓冲溢出。', tone: 'critical', tilt: '4.0deg', chars: 8, silent: false },
+  { msg: '200 OK', tone: 'warn', tilt: '0deg', chars: 12, silent: false }
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -180,13 +180,9 @@ const loop = createLoop(
   }
 );
 
-const idleHintTimer = window.setTimeout(() => {
-  if (state.phase === 'disguise' && state.disguiseClicks === 0) idleHint.classList.add('visible');
-}, 2600);
-
 function spawnFallingCharacters(count) {
   const rect = searchShell.getBoundingClientRect();
-  const pool = (searchInput.value || '').trim() + 'lmzz.top404502200找不到结果？';
+  const pool = (searchInput.value || '').trim() + 'lmzz.top404502200';
   for (let i = 0; i < count; i++) {
     const span = document.createElement('span');
     span.className = 'falling-char';
@@ -204,7 +200,6 @@ function spawnFallingCharacters(count) {
 
 function advanceDisguise() {
   if (state.phase !== 'disguise' || awakening) return;
-  window.clearTimeout(idleHintTimer);
   idleHint.classList.remove('visible');
 
   state.disguiseClicks = Math.min(6, state.disguiseClicks + 1);
@@ -213,6 +208,9 @@ function advanceDisguise() {
   const cfg = DISGUISE_STEPS[state.disguiseClicks - 1];
   searchStatus.textContent = cfg.msg;
   searchStatus.className = 'search-status' + (cfg.tone ? ` ${cfg.tone}` : '');
+
+  // First submission behaves like a completely normal empty search result
+  if (cfg.silent) return;
 
   searchShell.classList.remove('stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'shake');
   searchShell.style.setProperty('--tilt', cfg.tilt);
@@ -245,7 +243,7 @@ async function awakenPinball() {
     awakening = false;
     state.phase = 'disguise';
     state.disguiseClicks = 5;
-    searchStatus.textContent = '3D 弹珠台加载失败，请重试。';
+    searchStatus.textContent = '请求超时，请重试。';
     searchStatus.className = 'search-status critical';
     return;
   }
@@ -302,14 +300,11 @@ function triggerGameOver() {
   if (!resultDialog.open) resultDialog.showModal();
 }
 
+// Strictly require submitting the search form itself (clicking search button or pressing Enter in input)
 searchForm.addEventListener('submit', (e) => { e.preventDefault(); advanceDisguise(); });
-disguisePage.addEventListener('click', (e) => { if (state.phase === 'disguise' && !e.target.closest('#search-btn')) advanceDisguise(); });
 
 window.addEventListener('keydown', (e) => {
-  if (state.phase === 'disguise') {
-    if (e.key === 'Enter' && document.activeElement !== searchInput) { e.preventDefault(); advanceDisguise(); }
-    return;
-  }
+  if (state.phase === 'disguise') return;
   if (e.code === 'KeyM') { toggleMute(); return; }
   if (e.code === 'KeyR' && (state.phase === 'playing' || state.phase === 'gameover')) { e.preventDefault(); startNewRun(false); return; }
   if (state.phase !== 'playing') return;

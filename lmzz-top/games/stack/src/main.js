@@ -7,11 +7,11 @@ const AWAKEN_CLICKS = 6;
 const SPARK_COLORS = ['#2563eb', '#d97706', '#dc2626', '#111111'];
 
 const DISGUISE_STEPS = [
-  ['正在重启机柜…', 'RACK-00 // RETRYING POWER RAIL [1/5]', ''],
-  ['机柜指示灯异常闪烁，请勿频繁点击。', 'RACK-00 // BUS VOLTAGE SPIKE +12.4V [2/5]', ''],
-  ['警告：机架松动…', 'WARN // CHASSIS LATCH DISENGAGED [3/5]', 'warn-amber'],
-  ['警告：刀片阵列即将脱轨！', 'ALERT // BLADE ALIGNMENT DRIFT DETECTED [4/5]', 'warn-amber'],
-  ['临界状态：503 维护遮罩正在坍塌…', 'CRITICAL // OVERRIDING MAINTENANCE LOCK [5/5]', 'warn-vermilion'],
+  ['lmzz.top 服务器正在维护，请稍后再试。', '', ''],
+  ['lmzz.top 服务器正在维护，请稍后再试。', 'HTTP/1.1 503 RETRY', ''],
+  ['上游节点无响应，正在重新连接…', 'ERR_UPSTREAM_TIMEOUT', ''],
+  ['服务响应异常。', 'WARN // RACK_SYNC_DRIFT', 'warn-amber'],
+  ['503 Service Unavailable', 'ERR_MAINTENANCE_OVERFLOW', 'warn-vermilion'],
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +38,7 @@ let appState = 'disguise'; // 'disguise' | 'awakening' | 'playing' | 'gameover'
 let game = null;
 let disguiseClicks = 0;
 let bestFloor = store.getNum(STORAGE_BEST_KEY, 0);
-let idleTimer = 0, milestoneTimer = 0, gameOverTimer = 0;
+let decayTimer = 0, milestoneTimer = 0, gameOverTimer = 0;
 
 // Wrap each character of "503 Service Unavailable" for progressive tilting
 const headingChars = [...'503 Service Unavailable'].map((ch) => {
@@ -49,15 +49,8 @@ const headingChars = [...'503 Service Unavailable'].map((ch) => {
 });
 el.heading.replaceChildren(...headingChars);
 
-function scheduleIdleHint() {
-  clearTimeout(idleTimer);
-  el.idleHint.classList.remove('visible');
-  idleTimer = setTimeout(() => {
-    if (appState === 'disguise' && disguiseClicks === 0) el.idleHint.classList.add('visible');
-  }, 5500);
-}
-
 function resetDisguiseVisuals() {
+  clearTimeout(decayTimer);
   disguiseClicks = 0;
   el.status.textContent = 'lmzz.top 服务器正在维护，请稍后再试。';
   el.status.className = 'disguise-p';
@@ -69,8 +62,8 @@ function resetDisguiseVisuals() {
     s.classList.remove('accent-cobalt', 'accent-amber', 'accent-vermilion');
   });
   el.disguise.classList.remove('collapsing', 'hidden-layer');
+  el.idleHint.classList.remove('visible');
   document.title = '503 Service Unavailable';
-  scheduleIdleHint();
 }
 
 function spawnDomSparks(x, y, step) {
@@ -93,14 +86,19 @@ function spawnDomSparks(x, y, step) {
 }
 
 function applyDisguiseRattle(step, cx, cy) {
+  // Click 1 stays completely silent & static
+  if (step === 1) return;
+
   const [status, telemetry, warnClass] = DISGUISE_STEPS[step - 1];
   el.status.textContent = status;
   el.status.className = warnClass ? `disguise-p ${warnClass}` : 'disguise-p';
-  el.telemetry.textContent = telemetry;
-  el.telemetry.classList.add('visible');
+  if (telemetry) {
+    el.telemetry.textContent = telemetry;
+    el.telemetry.classList.add('visible');
+  }
 
   sound.playDisguiseRattle(step);
-  spawnDomSparks(cx, cy, step);
+  if (step >= 3) spawnDomSparks(cx, cy, step);
   if (reducedMotion) return;
 
   const k = 2.5 + step * 2.1;
@@ -219,7 +217,7 @@ function createGameCallbacks() {
 async function awakenGame(cx, cy) {
   if (appState !== 'disguise') return;
   appState = 'awakening';
-  clearTimeout(idleTimer);
+  clearTimeout(decayTimer);
   el.idleHint.classList.remove('visible');
 
   spawnDomSparks(cx, cy, 6);
@@ -245,13 +243,19 @@ async function awakenGame(cx, cy) {
 
 function handleDisguiseTap(cx, cy) {
   if (appState !== 'disguise') return;
-  clearTimeout(idleTimer);
+  clearTimeout(decayTimer);
   el.idleHint.classList.remove('visible');
   disguiseClicks += 1;
   // Silently preload Three.js & ServerStackGame on Click 1 (0 WebGL / 0 rAF on initial load)
   if (disguiseClicks === 1) loadGameModule().catch(() => {});
-  if (disguiseClicks < AWAKEN_CLICKS) applyDisguiseRattle(disguiseClicks, cx, cy);
-  else awakenGame(cx, cy);
+  if (disguiseClicks < AWAKEN_CLICKS) {
+    decayTimer = setTimeout(() => {
+      if (appState === 'disguise') resetDisguiseVisuals();
+    }, 6000);
+    applyDisguiseRattle(disguiseClicks, cx, cy);
+  } else {
+    awakenGame(cx, cy);
+  }
 }
 
 function restartGame() {
@@ -282,8 +286,8 @@ function syncMuteUI(muted) {
   el.btnMute.setAttribute('aria-pressed', String(muted));
 }
 
-// Event wiring
-el.disguise.addEventListener('pointerdown', (e) => {
+// Event wiring: strictly require clicking inside the 503 block (not blank margins)
+el.inner.addEventListener('pointerdown', (e) => {
   if (e.button !== undefined && e.button !== 0) return;
   handleDisguiseTap(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight * 0.32);
 });
@@ -308,11 +312,9 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' || e.key === ' ') {
     if (appState === 'playing') { e.preventDefault(); game?.dropBlade(); }
     else if (appState === 'gameover' && el.dialog.open) { e.preventDefault(); restartGame(); }
-    else if (appState === 'disguise') { e.preventDefault(); handleDisguiseTap(window.innerWidth / 2, window.innerHeight * 0.3); }
   }
 });
 
 // Boot minimalist 503 disguise page (zero WebGL, zero rAF)
 syncMuteUI(sound.isMuted());
 el.best.textContent = `BEST ${fmtFloor(bestFloor)}`;
-scheduleIdleHint();

@@ -1,9 +1,9 @@
 const STEPS = [
-  ['SET-COOKIE · 16B', '已尝试拒绝，但 Cookie 拒绝离开。', '仅必要', '全部接受'],
-  ['SET-COOKIE · 64B', '你又点了一次。浏览器缓存开始发烫。', '依然拒绝', '全部接受'],
-  ['WARNING · 512B', '警告：Cookie 正在膨胀…', '退回空白', '再多来点'],
-  ['OVERLOAD · 4096B', '本地存储即将超载，横幅出现裂纹。', '关不掉', '全都要'],
-  ['CRITICAL · OVERFLOW', '快关不住了…', '撑不住了', '同意所有']
+  ['COOKIE NOTICE', '偏好设置保存失败，请重试。', '仅必要', '全部接受'],
+  ['SET-COOKIE · 64B', 'Cookie 写入未响应，请再次确认。', '仅必要', '全部接受'],
+  ['SET-COOKIE · 512B', '存储配额校验延迟。', '仅必要', '全部接受'],
+  ['HTTP 431 · HEADER', '请求头超出预期大小。', '仅必要', '全部接受'],
+  ['STORAGE_OVERFLOW', '本地存储已满。', '仅必要', '全部接受']
 ];
 const CRUMB_COLORS = ['#d97706', '#92400e', '#78350f', '#e8cc9c', '#43200c', '#111111'];
 
@@ -24,7 +24,9 @@ export class CookieBannerDisguise {
     this.clicks = 0;
     this.shattered = false;
     this._onClick = this._onClick.bind(this);
-    this.bannerEl.addEventListener('click', this._onClick);
+    // Strictly require clicking one of the actual consent buttons (not the banner text/box)
+    this.btnNecessary.addEventListener('click', this._onClick);
+    this.btnAcceptAll.addEventListener('click', this._onClick);
   }
 
   setReducedMotion(reduced) {
@@ -38,24 +40,33 @@ export class CookieBannerDisguise {
 
     if (this.clicks < 6) {
       const [tag, msg, necessary, accept] = STEPS[this.clicks - 1];
-      this.bannerEl.dataset.clicks = String(this.clicks);
       this.tagEl.textContent = tag;
       this.messageEl.textContent = msg;
       this.btnNecessary.textContent = necessary;
       this.btnAcceptAll.textContent = accept;
 
+      // Click 1 looks like a normal failed save: silent, no shake, no crumbs, just preload
+      if (this.clicks === 1) {
+        this.onResist(1);
+        return;
+      }
+
+      this.bannerEl.dataset.clicks = String(this.clicks);
       if (!this.reducedMotion) {
         this.bannerEl.classList.remove('shake-hit');
         void this.bannerEl.offsetWidth;
         this.bannerEl.classList.add('shake-hit');
       }
-      this._spawnCrumbs(4 + this.clicks * 3, e.clientX, e.clientY);
+      if (this.clicks >= 3) {
+        this._spawnCrumbs(3 + this.clicks * 2, e.clientX, e.clientY);
+      }
       this.onResist(this.clicks);
       return;
     }
 
     this.shattered = true;
-    this.bannerEl.removeEventListener('click', this._onClick);
+    this.btnNecessary.removeEventListener('click', this._onClick);
+    this.btnAcceptAll.removeEventListener('click', this._onClick);
     const r = this.bannerEl.getBoundingClientRect();
     this._spawnCrumbs(26, r.left + r.width * 0.5, r.top + r.height * 0.5, r.width);
     this.bannerEl.classList.add('shattering');

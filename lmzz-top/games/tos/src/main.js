@@ -4,11 +4,11 @@ import { createHubNotifier, createLazyLoader } from '../../../src/shared/core.js
 import { SoundEngine } from './audio.js';
 
 const DISGUISE_MESSAGES = [
-  ['请至少假装阅读 3 秒。', ''],
-  ['检测到你根本没看第 42 条。', 'is-warning'],
-  ['警告：你的阅读速度违反了第 2 条。', 'is-warning'],
-  ['条款开始松动了…', 'is-cobalt'],
-  ['再点一次，全部 999 条将立即倾泻成下坡滑道！', 'is-cobalt']
+  ['请完整阅读上述条款后再确认。', ''],
+  ['检测到阅读时长不足，请重新确认。', 'is-warning'],
+  ['条款校验未通过（第 42 条未审阅）。', 'is-warning'],
+  ['签名队列拥堵，请稍候重试。', 'is-cobalt'],
+  ['文档结构校验异常…', 'is-cobalt']
 ];
 
 const loadRunner = createLazyLoader(() => import('./game.js'));
@@ -154,34 +154,38 @@ function boot() {
   async function triggerDisguiseClick() {
     if (awakening || getState() !== 'disguise') return;
     disguiseClicks = Math.min(6, disguiseClicks + 1);
-    setStageClass(disguiseClicks);
 
     if (disguiseClicks === 1) loadRunner().catch(() => {});
 
     if (disguiseClicks < 6) {
+      const [text, tone] = DISGUISE_MESSAGES[disguiseClicks - 1];
+      agreeFeedback.textContent = text;
+      agreeFeedback.className = tone ? `agree-feedback ${tone}` : 'agree-feedback';
+      clickCounter.textContent = '';
+
+      // Click 1 stays visually authentic (no tilt, no shudder, no audio)
+      if (disguiseClicks === 1) return;
+
+      setStageClass(disguiseClicks);
       sound.playDisguiseClick(disguiseClicks);
       legalSheet.classList.remove('is-shuddering');
       void legalSheet.offsetWidth;
       legalSheet.classList.add('is-shuddering');
-
-      const [text, tone] = DISGUISE_MESSAGES[disguiseClicks - 1];
-      agreeFeedback.textContent = text;
-      agreeFeedback.className = tone ? `agree-feedback ${tone}` : 'agree-feedback';
-      clickCounter.textContent = `${disguiseClicks}/6`;
-      const nudgeX = disguiseClicks === 2 ? -12 : disguiseClicks === 3 ? 14 : disguiseClicks === 4 ? -8 : 0;
+      const nudgeX = disguiseClicks === 2 ? -10 : disguiseClicks === 3 ? 12 : disguiseClicks === 4 ? -8 : 0;
       agreeBtn.style.transform = nudgeX ? `translateX(${nudgeX}px)` : '';
       return;
     }
 
     // Click 6: Lazy-init Three.js runner (guarded against double-init) + ~70° forward pitch
+    setStageClass(6);
     awakening = true;
     const seq = ++awakenSeq;
     sound.playAwaken();
     notifyHub('discover');
     agreeBtn.style.transform = '';
-    agreeFeedback.textContent = '已解除阅读限制 — 正在进入第 1 条至第 999 条滑道！';
-    agreeFeedback.className = 'agree-feedback is-cobalt';
-    clickCounter.textContent = '6/6';
+    agreeFeedback.textContent = '';
+    agreeFeedback.className = 'agree-feedback';
+    clickCounter.textContent = '';
     appEl.classList.add('is-awakening');
 
     try {
@@ -209,8 +213,8 @@ function boot() {
     }
   }
 
+  // Strictly require clicking the agree button itself (not reading/clicking the legal text)
   agreeBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerDisguiseClick(); });
-  legalSheet.addEventListener('click', () => triggerDisguiseClick());
 
   const togglePause = () => {
     if (!game) return;
@@ -276,15 +280,9 @@ function boot() {
   gameoverDialog.addEventListener('cancel', (e) => { e.preventDefault(); restartRun(); });
 
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'KeyM') { sound.toggleMute(); syncMuteUi(); return; }
     const st = getState();
-    if (st === 'disguise') {
-      if ((e.code === 'Enter' || e.code === 'Space') && document.activeElement !== agreeBtn) {
-        e.preventDefault();
-        triggerDisguiseClick();
-      }
-      return;
-    }
+    if (st === 'disguise') return;
+    if (e.code === 'KeyM') { sound.toggleMute(); syncMuteUi(); return; }
     if ((e.code === 'KeyP' || e.code === 'Escape') && (st === 'playing' || st === 'paused')) {
       e.preventDefault();
       togglePause();

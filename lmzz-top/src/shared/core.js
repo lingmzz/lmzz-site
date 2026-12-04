@@ -66,6 +66,35 @@ export function createHubNotifier(gameId) {
   };
 }
 
+// Lightweight edge-proximity bridge so the parent Hub can reveal its tucked edge index
+// when the pointer approaches the bottom-left edge of an embedded game iframe.
+if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+  let nearEdge = false;
+  const postEdge = (next) => {
+    if (next === nearEdge) return;
+    nearEdge = next;
+    try {
+      window.parent.postMessage({ type: 'lmzz:edge', near: next }, '*');
+    } catch {
+      // ignore
+    }
+  };
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'touch') return;
+      const fromBottom = window.innerHeight - e.clientY;
+      if (!nearEdge) {
+        if (e.clientX <= 76 && fromBottom <= 108) postEdge(true);
+      } else if (e.clientX > 152 || fromBottom > 156) {
+        postEdge(false);
+      }
+    },
+    { passive: true }
+  );
+  window.addEventListener('blur', () => postEdge(false));
+}
+
 /** Deduplicated lazy ES module loader with automatic retry on network failure. */
 export function createLazyLoader(importer) {
   let promise = null;

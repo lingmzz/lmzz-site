@@ -4,10 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Loading lmzz.top...</title>
-    <meta
-      name="description"
-      content="《卡在 99% 的加载条》— Stuck at 99% Loading Bar 3D Arcade Runner for lmzz.top"
-    />
   </head>
   <body>
     <main id="app" class="app-shell">
@@ -15,7 +11,7 @@
       <canvas
         id="game-canvas"
         class="game-canvas"
-        aria-label="卡在 99% 的加载条 3D 跑酷画面"
+        aria-label="lmzz.top"
       ></canvas>
 
       <!-- Phase 0: 100% Authentic Minimalist Stuck Loading Screen -->
@@ -31,9 +27,7 @@
           <div
             class="loading-track-wrap"
             id="loading-track-wrap"
-            role="button"
-            tabindex="0"
-            aria-label="加载进度条，卡在 99% 时点击尝试突破"
+            aria-label="加载进度"
           >
             <div class="loading-track" id="loading-track">
               <div class="loading-fill" id="loading-fill"></div>
@@ -47,9 +41,7 @@
             <span class="loading-pct" id="loading-pct">0%</span>
           </p>
 
-          <p class="stuck-hint" id="stuck-hint" aria-hidden="true">
-            卡住了？点一下进度条试试
-          </p>
+          <p class="stuck-hint" id="stuck-hint" aria-hidden="true"></p>
         </div>
       </section>
 

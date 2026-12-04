@@ -103,7 +103,10 @@ class CookieMergeGame {
     this.disguise = new CookieBannerDisguise({
       reducedMotion: this.reducedMotion,
       onResist: (step) => {
-        if (step === 1) loadScene().catch(() => {});
+        if (step === 1) {
+          loadScene().catch(() => {});
+          return;
+        }
         this.audio.playBannerResist(step);
       },
       onShatter: () => this._awakenGame()

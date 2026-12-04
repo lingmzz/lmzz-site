@@ -19,6 +19,7 @@ const notifyHub = createHubNotifier('nothing');
 const loadRuntime = createLazyLoader(() => import('./runtime.js'));
 
 let narratorTimer = null;
+let introDecayTimer = 0;
 let runtimeMounted = false;
 let introClicks = 0;
 let runStartTime = null;
@@ -65,15 +66,22 @@ function mount3D(opts) {
     });
 }
 
-// 7-click gaslighting script for the pure 2D intro
+// Strict zero-spoiler 7-click sequence on the text line itself
 const INTRO_STEPS = [
-  ['shake-1', '', ''],
-  ['shake-1', '', '这里真的什么都没有。'],
-  ['shake-1', 'translateX(-10px)', '请不要再点了，谢谢。'],
-  ['shake-2', 'translateX(12px) rotate(0.6deg)', '你不会以为这里藏了小游戏吧？'],
-  ['shake-2', 'translate(-8px, -6px) rotate(-1.2deg)', '……真没有。快把标签页关掉。'],
-  ['shake-2', 'translate(10px, 5px) rotate(1.6deg)', '警告：再点最后一下我就要把字搬走了！']
+  ['', '', ''],
+  ['shake-1', '', '这里什么都没有。'],
+  ['shake-1', 'translateX(-8px)', '请关闭页面。'],
+  ['shake-2', 'translateX(10px) rotate(0.5deg)', '真的没有。'],
+  ['shake-2', 'translate(-7px, -5px) rotate(-1deg)', '……'],
+  ['shake-2', 'translate(9px, 4px) rotate(1.4deg)', '够了。']
 ];
+
+function resetIntroState() {
+  introClicks = 0;
+  introBtn.classList.remove('shake-1', 'shake-2');
+  introBtn.style.transform = '';
+  hideNarrator();
+}
 
 function onIntroClick() {
   if (runtimeMounted) return;
@@ -83,13 +91,19 @@ function onIntroClick() {
   loadRuntime().catch(() => {});
 
   introClicks += 1;
+  clearTimeout(introDecayTimer);
   introBtn.classList.remove('shake-1', 'shake-2');
   void introBtn.offsetWidth;
 
   if (introClicks <= INTRO_STEPS.length) {
+    introDecayTimer = setTimeout(() => {
+      if (!runtimeMounted) resetIntroState();
+    }, 6000);
     const [shake, transform, line] = INTRO_STEPS[introClicks - 1];
-    introClicks === 1 ? sound.tap() : sound.snark();
-    introBtn.classList.add(shake);
+    // Click 1 stays completely silent & static
+    if (introClicks === 1) return;
+    introClicks === 2 ? sound.tap() : sound.snark();
+    if (shake) introBtn.classList.add(shake);
     if (transform) introBtn.style.transform = transform;
     if (line) narrate(line);
     return;
@@ -97,9 +111,9 @@ function onIntroClick() {
 
   // Click 7: awaken 3D engine and extrude the sentence block!
   introBtn.style.transform = '';
-  introLayer.removeEventListener('click', onIntroClick);
+  introBtn.removeEventListener('click', onIntroClick);
   sound.extrude();
-  narrate('行！你逼我的，我把字搬走！');
+  narrate('……行吧。');
   mount3D({ startChapter: 1, extrude: true, runStartTime, totalClicks: introClicks });
 }
 
@@ -113,5 +127,5 @@ if (params.get('finale') === '1') {
   introLayer.classList.add('is-gone');
   mount3D({ startChapter: reqCh, skipIntro: true });
 } else {
-  introLayer.addEventListener('click', onIntroClick);
+  introBtn.addEventListener('click', onIntroClick);
 }

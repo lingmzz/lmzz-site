@@ -66,7 +66,7 @@
   gap: clamp(10px, 1.5vh, 16px);
   transform-origin: 50% 58%;
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease, box-shadow 360ms ease, opacity 440ms ease;
-  cursor: pointer;
+  cursor: default;
 }
 .legal-header { border-bottom: 1px solid var(--ink); padding-bottom: clamp(8px, 1.2vh, 14px); }
 .legal-kicker { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 11px var(--font-mono); letter-spacing: 0.08em; color: var(--ink-faint); margin-bottom: 6px; }

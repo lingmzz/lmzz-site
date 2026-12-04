@@ -17,12 +17,12 @@ const OBSTACLE_MSG = {
 };
 
 const DISGUISE_STEPS = [
-  { pct: '99.1%', w: '99.1%', tilt: '', crack: 0, rattle: 1, hint: null },
-  { pct: '99.2%', w: '99.2%', tilt: 'rotate(-0.35deg)', crack: 0, rattle: 1, hint: null },
-  { pct: '99.4%', w: '99.4%', tilt: 'rotate(0.55deg)', crack: 1, rattle: 1, hint: '咦？好像松动了一点……' },
-  { pct: '99.6%', w: '99.6%', tilt: 'rotate(-0.9deg) translateY(1px)', crack: 1, rattle: 1, hint: '别停，再多点几下！' },
-  { pct: '99.8%', w: '99.8%', tilt: 'rotate(1.3deg) translateY(2px)', crack: 2, rattle: 2, hint: '进度条快撑不住了……' },
-  { pct: '99.9%', w: '99.9%', tilt: 'rotate(-1.8deg) translateY(3px)', crack: 2, rattle: 2, hint: '只差最后一下！砸断它！' }
+  { pct: '99%', w: '99%', tilt: '', crack: 0, rattle: 0, silent: true },
+  { pct: '99.1%', w: '99.1%', tilt: 'rotate(-0.35deg)', crack: 0, rattle: 1, silent: false },
+  { pct: '99.3%', w: '99.3%', tilt: 'rotate(0.55deg)', crack: 1, rattle: 1, silent: false },
+  { pct: '99.6%', w: '99.6%', tilt: 'rotate(-0.9deg) translateY(1px)', crack: 1, rattle: 1, silent: false },
+  { pct: '99.8%', w: '99.8%', tilt: 'rotate(1.3deg) translateY(2px)', crack: 2, rattle: 2, silent: false },
+  { pct: '99.9%', w: '99.9%', tilt: 'rotate(-1.8deg) translateY(3px)', crack: 2, rattle: 2, silent: false }
 ];
 
 const canvas = $('game-canvas');
@@ -41,7 +41,7 @@ const audio = new AudioEngine();
 let game = null, pendingAwaken = false;
 let bestProgress = Math.max(99.0, store.getNum(BEST_KEY, 99.0));
 let toastTimer = 0, gameOverLockUntil = 0;
-let disguiseStage = 'filling', disguiseClicks = 0, disguiseRaf = 0, hintTimeout = 0, jitterInterval = 0;
+let disguiseStage = 'filling', disguiseClicks = 0, disguiseRaf = 0, decayTimer = 0, jitterInterval = 0;
 
 function updateMuteUi() {
   const m = audio.isMuted();
@@ -139,7 +139,7 @@ const gameCallbacks = {
 
 function clearDisguiseTimers() {
   cancelAnimationFrame(disguiseRaf);
-  clearTimeout(hintTimeout);
+  clearTimeout(decayTimer);
   clearInterval(jitterInterval);
 }
 
@@ -168,13 +168,17 @@ function enterStalledAt99() {
     loadingTrack.classList.remove('is-jittering');
     void loadingTrack.offsetWidth;
     loadingTrack.classList.add('is-jittering');
-  }, 2400);
-  hintTimeout = setTimeout(() => {
-    if (disguiseStage === 'stalled' && disguiseClicks === 0) {
-      stuckHint.classList.add('is-visible');
-      stuckHint.setAttribute('aria-hidden', 'false');
-    }
-  }, 4500);
+  }, 3600);
+}
+
+function resetStalledProgress() {
+  disguiseClicks = 0;
+  disguiseLayer.classList.remove('is-cracking');
+  loadingTrack.classList.remove('is-nudged', 'crack-stage-1', 'crack-stage-2', 'rattle-1', 'rattle-2');
+  loadingTrack.style.transform = '';
+  loadingReadout.classList.remove('is-cracking');
+  loadingFill.style.width = '99%';
+  loadingPct.textContent = '99%';
 }
 
 function startDisguiseSequence() {
@@ -189,7 +193,7 @@ function startDisguiseSequence() {
   loadingPrefix.textContent = 'Loading...';
   loadingPct.textContent = '0%';
   loadingFill.style.width = '0%';
-  stuckHint.textContent = '卡住了？多点几下试试';
+  stuckHint.textContent = '';
   stuckHint.classList.remove('is-visible');
   stuckHint.setAttribute('aria-hidden', 'true');
 
@@ -207,20 +211,20 @@ function startDisguiseSequence() {
 }
 
 async function handleDisguiseNudge() {
-  if (disguiseStage === 'broken' || pendingAwaken) return;
+  if (disguiseStage !== 'stalled' || pendingAwaken) return;
   audio.unlock();
-  if (disguiseStage === 'filling') {
-    cancelAnimationFrame(disguiseRaf);
-    enterStalledAt99();
-    return;
-  }
 
   disguiseClicks += 1;
+  clearTimeout(decayTimer);
   // Silently preload Three.js & 3D runner on Click 1 (zero upfront bundle!)
   if (disguiseClicks === 1) loadGameModule().catch(() => {});
 
   if (disguiseClicks <= DISGUISE_STEPS.length) {
+    decayTimer = setTimeout(() => {
+      if (disguiseStage === 'stalled' && !pendingAwaken) resetStalledProgress();
+    }, 6000);
     const step = DISGUISE_STEPS[disguiseClicks - 1];
+    if (step.silent) return;
     loadingTrack.classList.add('is-nudged');
     loadingTrack.classList.remove('rattle-1', 'rattle-2', 'is-jittering');
     void loadingTrack.offsetWidth;
@@ -230,11 +234,6 @@ async function handleDisguiseNudge() {
     if (step.crack >= 2) { disguiseLayer.classList.add('is-cracking'); loadingTrack.classList.add('crack-stage-2'); }
     loadingPct.textContent = step.pct;
     loadingFill.style.width = step.w;
-    if (step.hint) {
-      stuckHint.textContent = step.hint;
-      stuckHint.classList.add('is-visible');
-      stuckHint.setAttribute('aria-hidden', 'false');
-    }
     audio.playRattle(step.rattle);
     emitDomSparks(step.rattle);
     return;
@@ -245,8 +244,8 @@ async function handleDisguiseNudge() {
   disguiseStage = 'broken';
   clearDisguiseTimers();
   loadingTrack.style.transform = '';
-  loadingPrefix.textContent = 'SNAP!';
-  loadingPct.textContent = '99.9% →';
+  loadingPrefix.textContent = 'Loading...';
+  loadingPct.textContent = '99.9%';
   loadingFill.style.width = '100%';
   audio.playSnap();
   emitDomSparks(3);
@@ -261,8 +260,7 @@ async function handleDisguiseNudge() {
     disguiseStage = 'stalled';
     disguiseClicks = DISGUISE_STEPS.length;
     loadingPrefix.textContent = 'Loading...';
-    stuckHint.textContent = '网络波动，再点一次试试！';
-    stuckHint.classList.add('is-visible');
+    stuckHint.textContent = '';
   } finally {
     pendingAwaken = false;
   }
@@ -270,14 +268,13 @@ async function handleDisguiseNudge() {
 
 // ==================== Controls & Event Listeners ====================
 
-disguiseLayer.addEventListener('pointerdown', (e) => { e.preventDefault(); handleDisguiseNudge(); });
-$('loading-track-wrap').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleDisguiseNudge(); }
-});
+// Strictly require clicking on the loading bar or percentage readout itself
+$('loading-track-wrap').addEventListener('pointerdown', (e) => { e.preventDefault(); handleDisguiseNudge(); });
+loadingReadout.addEventListener('pointerdown', (e) => { e.preventDefault(); handleDisguiseNudge(); });
 
 let ptrId = null, ptrY = 0, ptrT = 0, swiped = false;
 canvas.addEventListener('pointerdown', (e) => {
-  if (!game || game.state === 'disguise') { handleDisguiseNudge(); return; }
+  if (!game || game.state === 'disguise') return;
   if (game.state !== 'running' && game.state !== 'transition') return;
   e.preventDefault();
   audio.unlock();
@@ -295,11 +292,8 @@ canvas.addEventListener('pointercancel', endPtr);
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const k = e.key, c = e.code;
+  if (!game || game.state === 'disguise') return;
   if (k === 'm' || k === 'M') { audio.toggleMute(); updateMuteUi(); return; }
-  if (!game || game.state === 'disguise') {
-    if (c === 'Space' || k === 'Enter') { e.preventDefault(); handleDisguiseNudge(); }
-    return;
-  }
   if (k === 'r' || k === 'R') { e.preventDefault(); audio.unlock(); if (gameoverDialog.open) gameoverDialog.close(); game.restartRun(); return; }
   if (k === 'p' || k === 'P' || k === 'Escape') {
     if (game.state === 'running' || game.state === 'paused' || game.state === 'transition') { e.preventDefault(); game.togglePause(); }

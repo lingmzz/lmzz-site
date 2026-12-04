@@ -57,7 +57,7 @@ let sceneManager = null, debris = null, engine = null;
 let pendingAwaken = false;
 let currentStageIdx = 0, currentDomLayout = null;
 let appState = 'disguise'; // 'disguise' | 'playing' | 'transition' | 'ended'
-let disguiseClicks = 0, idleTimer = null, transitionTimers = [], paused = false;
+let disguiseClicks = 0, disguiseDecayTimer = 0, transitionTimers = [], paused = false;
 
 const isLoopActive = () => Boolean(engine) && (appState === 'transition' || (appState === 'playing' && !paused));
 
@@ -146,8 +146,17 @@ function clearTransitionTimers() {
   transitionTimers = [];
 }
 
+function resetDisguiseTransforms() {
+  const L = currentDomLayout;
+  if (!L) return;
+  for (const t of L.tokens) t.el.style.transform = '';
+  if (L.hrEl) { L.hrEl.style.transform = ''; L.hrEl.style.backgroundColor = ''; }
+  if (L.launchDotEl) { L.launchDotEl.style.transform = ''; L.launchDotEl.style.color = ''; }
+}
+
 function enterDisguiseState(stageIdx = 0) {
   clearTransitionTimers();
+  clearTimeout(disguiseDecayTimer);
   if (resultDialog.open) resultDialog.close();
   paused = false;
   appState = 'disguise';
@@ -169,13 +178,7 @@ function enterDisguiseState(stageIdx = 0) {
   powerupStrip.innerHTML = '';
   disguisePage.classList.remove('hidden-layer');
   currentDomLayout = renderDisguiseStage(disguisePage, stage);
-
   idleHint.classList.remove('visible');
-  idleHint.textContent = '...';
-  clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => {
-    if (appState === 'disguise' && disguiseClicks === 0) idleHint.classList.add('visible');
-  }, 6500);
 }
 
 function handleDisguiseClick(clientX, clientY) {
@@ -185,11 +188,20 @@ function handleDisguiseClick(clientX, clientY) {
   loadGame().catch(() => {});
 
   disguiseClicks += 1;
-  clearTimeout(idleTimer);
-  idleHint.classList.remove('visible');
+  clearTimeout(disguiseDecayTimer);
 
   const L = currentDomLayout;
   if (disguiseClicks < AWAKEN_CLICKS) {
+    disguiseDecayTimer = setTimeout(() => {
+      if (appState === 'disguise') {
+        disguiseClicks = 0;
+        resetDisguiseTransforms();
+      }
+    }, 5500);
+
+    // Click 1 stays completely silent & static for authentic 404 disguise
+    if (disguiseClicks === 1) return;
+
     const inner = disguisePage.querySelector('.disguise-inner');
     if (inner) {
       inner.classList.remove('disguise-jolt-soft', 'disguise-jolt-hard');
@@ -197,9 +209,9 @@ function handleDisguiseClick(clientX, clientY) {
       inner.classList.add(disguiseClicks >= 4 ? 'disguise-jolt-hard' : 'disguise-jolt-soft');
     }
 
-    if (disguiseClicks <= 2) {
+    if (disguiseClicks === 2) {
       sound.playWallHit();
-      if (disguiseClicks === 2 && L?.hrEl) L.hrEl.style.transform = 'translateY(2px)';
+      if (L?.hrEl) L.hrEl.style.transform = 'translateY(2px)';
     } else if (disguiseClicks === 3) {
       sound.playArmorHit();
       L?.tokens.forEach((t, i) => { if (i % 4 === 0) t.el.style.transform = `rotate(${i % 8 === 0 ? -3 : 3}deg) translateY(1px)`; });
@@ -219,11 +231,7 @@ function handleDisguiseClick(clientX, clientY) {
   }
 
   // Click 6: snap transforms cleanly for exact 1:1 DOM -> 3D extrusion
-  if (L) {
-    for (const t of L.tokens) t.el.style.transform = '';
-    if (L.hrEl) { L.hrEl.style.transform = ''; L.hrEl.style.backgroundColor = ''; }
-    if (L.launchDotEl) { L.launchDotEl.style.transform = ''; L.launchDotEl.style.color = ''; }
-  }
+  resetDisguiseTransforms();
   awakenCurrentStage(clientX, clientY, true);
 }
 
@@ -239,7 +247,7 @@ function awakenCurrentStage(clientX, clientY, isFreshRun = true) {
     return;
   }
 
-  clearTimeout(idleTimer);
+  clearTimeout(disguiseDecayTimer);
   idleHint.classList.remove('visible');
   if (isFreshRun) engine.resetRunStats();
 
@@ -337,9 +345,12 @@ function restartFromStage(stageIdx) {
   requestAnimationFrame(() => awakenCurrentStage(window.innerWidth / 2, window.innerHeight * 0.42, true));
 }
 
-// Events
+// Events: strictly require clicking the 404 error block itself (not empty margins)
 disguisePage.addEventListener('pointerdown', (e) => {
-  if (appState === 'disguise') handleDisguiseClick(e.clientX, e.clientY);
+  if (appState !== 'disguise') return;
+  if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+  if (!e.target.closest('.disguise-inner')) return;
+  handleDisguiseClick(e.clientX, e.clientY);
 });
 
 window.addEventListener('pointermove', (e) => {
@@ -363,20 +374,20 @@ window.addEventListener('keydown', (e) => {
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') { if (!paused) engine?.setKey('left', true); }
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { if (!paused) engine?.setKey('right', true); }
   else if (k === ' ' || k === 'Enter') {
-    if (appState === 'disguise') { e.preventDefault(); handleDisguiseClick(window.innerWidth / 2, window.innerHeight * 0.42); }
-    else if (appState === 'playing' && paused) { e.preventDefault(); setPaused(false); }
+    if (appState === 'playing' && paused) { e.preventDefault(); setPaused(false); }
     else if (appState === 'playing' && engine?.waitingToServe) { e.preventDefault(); engine.serveBall(); }
   } else if (k === 'Escape' || k === 'p' || k === 'P') {
     if (appState === 'playing') { e.preventDefault(); setPaused(!paused); }
   } else if (k === 'r' || k === 'R') {
     if (appState === 'playing' || appState === 'transition') restartFromStage(currentStageIdx);
   } else if (k === 'm' || k === 'M') {
-    sound.unlock();
-    applyMuted(!sound.isMuted());
+    if (appState !== 'disguise') {
+      sound.unlock();
+      applyMuted(!sound.isMuted());
+    }
   } else if (k >= '1' && k <= String(STAGES.length)) {
     const idx = parseInt(k, 10) - 1;
-    if (appState === 'disguise') enterDisguiseState(idx);
-    else if (appState === 'playing' || appState === 'transition') restartFromStage(idx);
+    if (appState === 'playing' || appState === 'transition') restartFromStage(idx);
   }
 });
 

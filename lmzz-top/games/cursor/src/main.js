@@ -84,7 +84,7 @@ const sound = new SoundEngine();
 const ui = createUI();
 ui.setMuted(sound.muted);
 
-let game = null, blankClicks = 0, pendingAwaken = false;
+let game = null, blankClicks = 0, blankDecayTimer = 0, pendingAwaken = false;
 let lastPtr = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5, pointerType: 'mouse' };
 
 function spawnBlankRing(x, y, size = 140, tone = '', opacity = 0.45) {
@@ -105,34 +105,42 @@ async function handleBlankPoke(x, y, pointerType = 'mouse') {
   if (pendingAwaken || (game && game.phase !== 'blank')) return;
   sound.unlock();
   blankClicks += 1;
+  clearTimeout(blankDecayTimer);
 
   // Silently preload Three.js & 3D game on Click 1 (zero upfront bundle!)
   if (blankClicks === 1) loadGameModule().catch(() => {});
 
   const w = window.innerWidth, h = window.innerHeight;
-  if (blankClicks < 6) {
-    sound.playBlankPing(blankClicks);
-    spawnBlankRing(x, y, 100 + blankClicks * 34, blankClicks >= 4 ? 'vermilion' : '', 0.24 + blankClicks * 0.08);
+  if (blankClicks < 7) {
+    blankDecayTimer = setTimeout(() => {
+      if (!game || game.phase === 'blank') blankClicks = 0;
+    }, 4500);
 
-    if (blankClicks === 3) {
+    // Clicks 1 & 2 stay completely silent and visually pure blank
+    if (blankClicks <= 2) return;
+
+    const step = blankClicks - 2; // 1..4
+    sound.playBlankPing(step);
+    spawnBlankRing(x, y, 96 + step * 34, step >= 3 ? 'vermilion' : '', 0.22 + step * 0.1);
+
+    if (step === 2) {
       shakeStage();
       spawnBlankRing(14, y * 0.7 + h * 0.15, 160, 'vermilion', 0.52);
-    } else if (blankClicks === 4) {
+    } else if (step === 3) {
       shakeStage();
       spawnBlankRing(w - 14, h - y * 0.7 - h * 0.15, 190, 'vermilion', 0.6);
       spawnBlankRing(14, y * 0.8 + h * 0.1, 165, '', 0.45);
-    } else if (blankClicks === 5) {
+    } else if (step === 4) {
       shakeStage();
       spawnBlankRing(x, y, 240, 'cobalt', 0.68);
       spawnBlankRing(w * 0.5, 14, 210, 'vermilion', 0.68);
       spawnBlankRing(14, h * 0.5, 210, 'vermilion', 0.68);
       spawnBlankRing(w - 14, h * 0.5, 210, 'vermilion', 0.68);
-      ui.showWaveBanner('……别再点了。');
     }
     return;
   }
 
-  // Click 6 — Awaken into 3D at exact pointer coordinates!
+  // Click 7 — Awaken into 3D at exact pointer coordinates!
   pendingAwaken = true;
   blankClicks = 0;
   try {
@@ -142,8 +150,7 @@ async function handleBlankPoke(x, y, pointerType = 'mouse') {
     }
     game.awaken(true, { x, y, pointerType });
   } catch {
-    blankClicks = 5;
-    ui.showWaveBanner('加载波动，请再点一次。');
+    blankClicks = 6;
   } finally {
     pendingAwaken = false;
   }
@@ -165,12 +172,10 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 window.addEventListener('keydown', (e) => {
+  if (!game || game.phase === 'blank') return;
   if (e.code === 'KeyM') {
     e.preventDefault();
     ui.setMuted(sound.toggleMute());
-  } else if (e.code === 'Space' && (!game || game.phase === 'blank')) {
-    e.preventDefault();
-    handleBlankPoke(lastPtr.x, lastPtr.y, lastPtr.pointerType);
   }
 });
 
