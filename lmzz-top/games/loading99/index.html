@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Loading lmzz.top...</title>
+    <meta
+      name="description"
+      content="《卡在 99% 的加载条》— Stuck at 99% Loading Bar 3D Arcade Runner for lmzz.top"
+    />
+  </head>
+  <body>
+    <main id="app" class="app-shell">
+      <!-- 3D Three.js Stage (always mounted for zero-seam 2D → 3D transition) -->
+      <canvas
+        id="game-canvas"
+        class="game-canvas"
+        aria-label="卡在 99% 的加载条 3D 跑酷画面"
+      ></canvas>
+
+      <!-- Phase 0: 100% Authentic Minimalist Stuck Loading Screen -->
+      <section
+        id="disguise-layer"
+        class="disguise-layer"
+        aria-live="polite"
+        aria-label="页面加载中"
+      >
+        <div class="disguise-inner" id="disguise-inner">
+          <h1 class="brand-heading">lmzz.top</h1>
+
+          <div
+            class="loading-track-wrap"
+            id="loading-track-wrap"
+            role="button"
+            tabindex="0"
+            aria-label="加载进度条，卡在 99% 时点击尝试突破"
+          >
+            <div class="loading-track" id="loading-track">
+              <div class="loading-fill" id="loading-fill"></div>
+              <div class="loading-crack crack-1" aria-hidden="true"></div>
+              <div class="loading-crack crack-2" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <p class="loading-readout" id="loading-readout">
+            <span class="loading-prefix" id="loading-prefix">Loading...</span>
+            <span class="loading-pct" id="loading-pct">0%</span>
+          </p>
+
+          <p class="stuck-hint" id="stuck-hint" aria-hidden="true">
+            卡住了？点一下进度条试试
+          </p>
+        </div>
+      </section>
+
+      <!-- Active 3D Runner Minimal HUD -->
+      <header id="hud" class="hud" aria-hidden="true">
+        <div class="hud-left">
+          <div class="hud-pct-row">
+            <span class="hud-pct" id="hud-pct">99.0%</span>
+            <span class="hud-badge" id="hud-badge">STUCK</span>
+          </div>
+          <div class="hud-meta">
+            <span class="hud-meta-item" id="hud-best">BEST 99.0%</span>
+            <span class="hud-dot" aria-hidden="true">·</span>
+            <span class="hud-meta-item" id="hud-speed">1.0×</span>
+            <span class="hud-shield-pill" id="hud-shield" hidden>SHIELD</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="mini-progress-wrap" aria-hidden="true">
+            <span class="mini-progress-label" id="mini-left-label">99%</span>
+            <div class="mini-progress-bar">
+              <div class="mini-progress-fill" id="mini-progress-fill"></div>
+            </div>
+            <span class="mini-progress-label" id="mini-right-label">100%</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button
+            type="button"
+            class="hud-btn"
+            id="btn-mute"
+            title="静音 / 开启音效 (M)"
+            aria-label="切换音效"
+            aria-pressed="false"
+          >
+            <span class="hud-btn-label" id="btn-mute-label">SFX</span>
+            <kbd>M</kbd>
+          </button>
+          <button
+            type="button"
+            class="hud-btn"
+            id="btn-pause"
+            title="暂停 / 继续 (P)"
+            aria-label="暂停游戏"
+          >
+            <span class="hud-btn-label" id="btn-pause-label">PAUSE</span>
+            <kbd>P</kbd>
+          </button>
+          <button
+            type="button"
+            class="hud-btn"
+            id="btn-restart"
+            title="立即重开 (R)"
+            aria-label="重新开始"
+          >
+            <span class="hud-btn-label">RESET</span>
+            <kbd>R</kbd>
+          </button>
+        </div>
+      </header>
+
+      <!-- Transient Milestone / Combo Toast -->
+      <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+      <!-- Subtle On-Screen Controls Hint (fades after player jumps) -->
+      <div class="controls-hint" id="controls-hint" aria-hidden="true">
+        <span class="controls-desktop">SPACE / ↑ 跳跃 &amp; 二段翻滚 · ↓ / S 急坠砸地</span>
+        <span class="controls-mobile">轻触跳跃 · 空中再点二段翻滚 · 下滑急坠</span>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="pause-overlay" hidden>
+        <div class="pause-card">
+          <p class="dialog-code">STATUS · PAUSED</p>
+          <h2 class="pause-title">加载已挂起</h2>
+          <p class="pause-sub" id="pause-sub">当前进度 99.0%</p>
+          <div class="pause-actions">
+            <button type="button" class="btn-primary" id="btn-resume">继续加载</button>
+            <button type="button" class="btn-secondary" id="btn-pause-restart">重新加载</button>
+            <button type="button" class="btn-link" id="btn-pause-disguise">返回 99% 伪装页</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Native <dialog> for Game Over -->
+      <dialog id="gameover-dialog" class="gameover-dialog" aria-labelledby="gameover-title">
+        <div class="dialog-surface">
+          <div class="dialog-header">
+            <span class="dialog-code" id="gameover-code">ERR_ABORTED</span>
+            <span class="dialog-milestone-tag" id="gameover-milestone" hidden>100% 已突破</span>
+          </div>
+
+          <h2 class="dialog-title" id="gameover-title">ERR_ABORTED · 卡死在 99.0%</h2>
+          <p class="dialog-subtitle" id="gameover-subtitle">
+            在突破前撞上了服务器错误块。
+          </p>
+
+          <dl class="stats-grid">
+            <div class="stat-cell">
+              <dt class="stat-label">最终进度</dt>
+              <dd class="stat-value" id="stat-final">99.0%</dd>
+            </div>
+            <div class="stat-cell">
+              <dt class="stat-label">
+                最佳记录
+                <span class="new-record-badge" id="stat-new-record" hidden>NEW</span>
+              </dt>
+              <dd class="stat-value" id="stat-best">99.0%</dd>
+            </div>
+            <div class="stat-cell">
+              <dt class="stat-label">越过障碍</dt>
+              <dd class="stat-value" id="stat-cleared">0</dd>
+            </div>
+          </dl>
+
+          <div class="dialog-actions">
+            <button type="button" class="btn-primary" id="btn-retry" autofocus>
+              重新加载
+            </button>
+            <button type="button" class="btn-link" id="btn-back-disguise">
+              返回 99% 伪装页
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

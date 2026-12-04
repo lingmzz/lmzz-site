@@ -1,0 +1,54 @@
+/* Shared gallery-white design tokens & base reset for lmzz.top and all 9 games */
+:root {
+  --bg: #ffffff;
+  --bg-paper: #ffffff;
+  --ink: #111111;
+  --ink-muted: #595959;
+  --ink-soft: #9ca3af;
+  --ink-faint: #a3a3a3;
+  --line: #e5e7eb;
+  --hairline: #e5e7eb;
+  --rule: #b8b8b8;
+  --surface: #f8fafc;
+  --surface-subtle: #f5f6f8;
+  --cobalt: #2563eb;
+  --accent-cobalt: #2563eb;
+  --vermilion: #dc2626;
+  --accent-vermilion: #dc2626;
+  --emerald: #059669;
+  --accent-emerald: #059669;
+  --amber: #d97706;
+  --serif: Georgia, "Times New Roman", Times, serif;
+  --font-serif: Georgia, "Times New Roman", Times, serif;
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mono { font-family: var(--mono); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

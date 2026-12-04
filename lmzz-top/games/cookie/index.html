@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>lmzz.top</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23111111'/%3E%3Ccircle cx='13' cy='13' r='1.8' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='15' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='15' cy='19.5' r='1.6' fill='%23ffffff'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <!-- Full-Viewport Three.js Stage (rendered from start for 3D crumbs, active after click 6) -->
+    <canvas id="game-canvas" aria-label="同意所有 Cookie 3D 游戏画布"></canvas>
+
+    <!-- Floating Score / Combo Popups Layer -->
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+    <!-- Disguise Layer: Pure Blank White Page + Stubborn Cookie Consent Banner -->
+    <main id="disguise-layer" class="disguise-layer">
+      <div id="crumb-stage" class="crumb-stage" aria-hidden="true"></div>
+      <section
+        id="cookie-banner"
+        class="cookie-banner"
+        role="region"
+        aria-label="Cookie 同意横幅"
+      >
+        <svg class="banner-cracks" id="banner-cracks" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
+          <path class="crack-line crack-1" d="M108 0 L118 24 L104 42 L114 60" />
+          <path class="crack-line crack-2" d="M412 96 L402 68 L418 46 L406 20 L414 0" />
+          <path class="crack-line crack-3" d="M262 0 L254 22 L272 48 L258 76 L268 96" />
+          <path class="crack-line crack-4" d="M0 54 L42 48 L74 62 L104 42" />
+          <path class="crack-line crack-5" d="M560 36 L516 44 L478 28 L418 46" />
+        </svg>
+
+        <div class="banner-copy">
+          <span class="banner-tag" id="banner-tag">COOKIE NOTICE</span>
+          <p class="banner-message" id="banner-message" aria-live="polite">
+            本网站使用 Cookie 以维持空白状态。
+          </p>
+        </div>
+
+        <div class="banner-actions">
+          <button id="btn-necessary" class="banner-btn banner-btn-ghost" type="button">
+            仅必要
+          </button>
+          <button id="btn-accept-all" class="banner-btn banner-btn-solid" type="button">
+            全部接受
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Editorial HUD (Revealed after click 6 shatter) -->
+    <header id="hud" class="hud" hidden>
+      <div class="hud-left">
+        <div class="hud-title-row">
+          <span class="hud-title">同意所有 Cookie</span>
+          <span id="hud-cleared-badge" class="hud-cleared-badge" hidden>CLEARED</span>
+        </div>
+        <div class="hud-meta">
+          <span>最大</span>
+          <strong id="hud-largest">4B</strong>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-score-wrap">
+          <span id="hud-score" class="hud-score">0</span>
+          <span id="hud-combo" class="hud-combo" hidden>×2</span>
+        </div>
+        <div class="hud-best">
+          <span>BEST</span>
+          <strong id="hud-best">0</strong>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="next-preview" title="下一块 Cookie">
+          <span class="next-label">NEXT</span>
+          <div class="next-disc-wrap">
+            <canvas id="next-cookie-canvas" width="56" height="56" aria-hidden="true"></canvas>
+            <span id="next-tier-label" class="next-tier-label">4B</span>
+          </div>
+        </div>
+
+        <button id="btn-mute" class="hud-icon-btn" type="button" aria-label="静音切换 (M)" title="声音开关 (M)">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <path class="sound-mute-x" d="M22 9l-6 6M16 9l6 6"></path>
+          </svg>
+        </button>
+
+        <button id="btn-restart" class="hud-icon-btn" type="button" aria-label="重新开始 (R)" title="重新开始 (R)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Overflow Danger Bar -->
+    <div id="overflow-bar" class="overflow-bar" hidden aria-live="assertive">
+      <div class="overflow-bar-head">
+        <span class="overflow-dot"></span>
+        <span>COOKIE OVERFLOW · 即将撑爆</span>
+      </div>
+      <div class="overflow-track">
+        <div id="overflow-fill" class="overflow-fill"></div>
+      </div>
+    </div>
+
+    <!-- Milestone / Achievement Toast -->
+    <div id="milestone-toast" class="milestone-toast" hidden aria-live="polite">
+      <span id="milestone-tag" class="milestone-tag">CLEAR</span>
+      <span id="milestone-text" class="milestone-text">已合成 1MB Cookie</span>
+    </div>
+
+    <!-- Control Hint (fades out after first drop) -->
+    <p id="control-hint" class="control-hint" hidden>
+      移动定位 · 点击或按空格投放 Cookie
+    </p>
+
+    <!-- Bottom Compact Tier Evolution Strip -->
+    <footer id="tier-strip" class="tier-strip" hidden aria-label="Cookie 进化顺序"></footer>
+
+    <!-- Game Over Native Dialog -->
+    <dialog id="gameover-dialog" class="result-dialog" aria-labelledby="gameover-title">
+      <div class="result-card">
+        <p class="result-eyebrow">HTTP 431 · REQUEST HEADER FIELDS TOO LARGE</p>
+        <h2 id="gameover-title" class="result-title">COOKIE OVERFLOW</h2>
+        <p class="result-subtitle">浏览器已撑爆</p>
+
+        <dl class="result-stats">
+          <div>
+            <dt>本局得分</dt>
+            <dd id="stat-score">0</dd>
+          </div>
+          <div>
+            <dt>最高纪录</dt>
+            <dd id="stat-best">0</dd>
+          </div>
+          <div>
+            <dt>最大曲奇</dt>
+            <dd id="stat-largest">4B</dd>
+          </div>
+        </dl>
+
+        <button id="btn-clear-cache" class="result-cta" type="button">
+          清空缓存重来
+        </button>
+      </div>
+    </dialog>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

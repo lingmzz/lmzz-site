@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>lmzz.top</title>
+  </head>
+  <body>
+    <main id="app">
+      <!-- 3D WebGL Stage -->
+      <div id="stage" aria-hidden="true"></div>
+
+      <!-- Authentic minimalist 2D opening disguise -->
+      <section id="intro-layer" aria-label="lmzz.top">
+        <button
+          id="intro-line"
+          type="button"
+          class="intro-line"
+          aria-label="lmzz.top — 这里什么都没有，请关闭页面。"
+        >
+          <span class="intro-domain">lmzz.top</span>
+          <span class="intro-dash">—</span>
+          <span class="intro-body">这里什么都没有，请关闭页面</span><span class="intro-period">。</span>
+        </button>
+      </section>
+
+      <!-- Minimal editorial HUD (mute button only) -->
+      <header id="hud" class="hud hidden" aria-label="声音控制">
+        <div class="hud-right">
+          <button
+            type="button"
+            id="mute-btn"
+            class="hud-mute"
+            aria-pressed="false"
+            title="切换音效 (M)"
+          >
+            声
+          </button>
+        </div>
+      </header>
+
+      <!-- Narrator editorial toast -->
+      <div id="narrator-wrap" class="narrator-wrap" aria-live="polite" aria-atomic="true">
+        <div id="narrator-toast" class="narrator-toast hidden"></div>
+      </div>
+
+      <!-- Native <dialog> redesigned editorial finale certificate -->
+      <dialog id="finale-dialog" class="finale-dialog" aria-labelledby="finale-title">
+        <div class="finale-inner">
+          <div class="finale-header-bar">
+            <span class="finale-code mono">HTTP/1.1 200 OK</span>
+            <span class="finale-host mono">lmzz.top</span>
+          </div>
+
+          <div class="finale-hero">
+            <h2 id="finale-title" class="finale-title">真有你的。</h2>
+            <p class="finale-copy">
+              行吧，我彻底认输了。这里本来真的什么都没有，结果被你一层层拆得干干净净，还顺手把 lmzz.top 拼了回来。
+            </p>
+          </div>
+
+          <div class="finale-rank-box">
+            <span class="finale-rank-label mono">CERTIFIED TITLE</span>
+            <strong id="finale-rank" class="finale-rank-value">空白页拆迁办主任</strong>
+          </div>
+
+          <dl class="finale-stats">
+            <div class="stat-item">
+              <dt>通关用时</dt>
+              <dd id="stat-time" class="mono tabular">00:00.0</dd>
+            </div>
+            <div class="stat-item">
+              <dt>折腾次数</dt>
+              <dd id="stat-clicks" class="mono tabular">0 次</dd>
+            </div>
+            <div class="stat-item">
+              <dt>攻破防线</dt>
+              <dd id="stat-stages" class="mono tabular">8 / 8</dd>
+            </div>
+          </dl>
+
+          <p class="finale-footnote">现在页面里真的什么也不剩了……除非你还想再折腾一遍。</p>
+
+          <div class="finale-actions">
+            <button type="button" id="restart-btn" class="primary-cta">
+              重新开始
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

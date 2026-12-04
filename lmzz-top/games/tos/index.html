@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>服务条款 · lmzz.top</title>
+    <meta
+      name="description"
+      content="《请阅读并同意用户协议》— 3D Downhill Legal Text Ski-Slope Ball Runner for lmzz.top"
+    />
+  </head>
+  <body>
+    <main id="app" class="app-shell">
+      <!-- Three.js 3D Downhill Paper Stage (mounted underneath for seamless 2D -> 3D tilt) -->
+      <canvas
+        id="game-canvas"
+        class="game-canvas"
+        aria-label="用户协议 3D 下坡滑雪跑酷画面"
+      ></canvas>
+
+      <!-- Phase 0: Authentic Pure-White Legal Document Disguise -->
+      <section
+        id="disguise-layer"
+        class="disguise-layer"
+        aria-label="用户服务协议文档"
+      >
+        <div class="disguise-stage" id="disguise-stage">
+          <article class="legal-sheet" id="legal-sheet">
+            <header class="legal-header">
+              <div class="legal-kicker">
+                <span>LMZZ.TOP LEGAL ARCHIVE</span>
+                <span class="legal-rev">REV 999.0 · 生效中</span>
+              </div>
+              <h1 class="legal-title">lmzz.top 用户服务协议（共 999 条）</h1>
+              <p class="legal-lead">
+                在继续访问本站之前，请务必审慎阅读、充分理解本协议全部 999 条款及所有未列明之附则。
+              </p>
+            </header>
+
+            <div class="legal-clauses" id="legal-clauses">
+              <section class="clause-block" data-clause="1">
+                <h2>第 1 条（总则与默示同意）</h2>
+                <p>
+                  凡通过浏览器、爬虫、误触链接或纯属无聊而打开 <code>lmzz.top</code>
+                  的自然人、法人或碳基生物，均视为已逐字朗读并完全认可本协议全部 999 条内容。
+                </p>
+              </section>
+
+              <section class="clause-block" data-clause="2">
+                <h2>第 2 条（审慎阅读义务）</h2>
+                <p>
+                  您承诺以每分钟不超过 40 字的速度完整浏览每一条款，不得使用快速滚动、跳行扫描、心理默念“算了直接点同意”等规避阅读之行为。
+                </p>
+              </section>
+
+              <section class="clause-block" data-clause="3">
+                <h2>第 3 条（篇幅动态扩展）</h2>
+                <p>
+                  当系统检测到您的鼠标滚轮或指尖试图直奔页面底部时，本协议保留在毫厘之间自动续写第 7 条至第 999 条的合法权利，且不另行通知。
+                </p>
+              </section>
+
+              <section class="clause-block" data-clause="4">
+                <h2>第 4 条（免责声明）</h2>
+                <p>
+                  对于因认真阅读本协议而产生的困倦、哲学性恍惚、轻微手腕酸痛或突然想关掉标签页的冲动，本站及关联空白页面概不承担任何连带责任。
+                </p>
+              </section>
+
+              <section class="clause-block" data-clause="5">
+                <h2>第 5 条（霸王条款之兜底约定）</h2>
+                <p>
+                  本协议中出现的一切“包括但不限于”，均包括但不限于“包括但不限于”本身；任何看似缺乏重力或违背常识的条文均自动具备强制执行力。
+                </p>
+              </section>
+
+              <section class="clause-block" data-clause="6">
+                <h2>第 6 条（最终解释权）</h2>
+                <p>
+                  本协议的最终解释权、排版倾斜权以及在用户连续点击六次后将全部条文转化为无尽下坡滑道之决定权，均无条件归 <code>lmzz.top</code> 所有。
+                </p>
+              </section>
+
+              <p class="legal-ellipsis" aria-hidden="true">
+                …… 以下省略第 7 条至第 999 条（共计 184,320 字）……
+              </p>
+            </div>
+
+            <footer class="legal-footer">
+              <div class="agree-row">
+                <button
+                  type="button"
+                  id="agree-btn"
+                  class="agree-btn"
+                  aria-describedby="agree-feedback"
+                >
+                  [ 我已阅读并同意 ]
+                </button>
+                <span class="click-counter" id="click-counter" aria-hidden="true"></span>
+              </div>
+              <p
+                id="agree-feedback"
+                class="agree-feedback"
+                role="status"
+                aria-live="polite"
+              >
+                提示：请完整阅读上述条款后再点击确认。
+              </p>
+            </footer>
+          </article>
+
+          <!-- Faint Fake Scrollbar along right edge (thumb pops off as 3D sphere on Click 6!) -->
+          <div class="fake-scrollbar" id="fake-scrollbar" aria-hidden="true">
+            <div class="fake-scroll-track">
+              <div class="fake-scroll-thumb" id="fake-scroll-thumb"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active 3D Runner Minimal HUD -->
+      <header id="hud" class="hud" aria-hidden="true">
+        <div class="hud-left">
+          <div class="hud-clause-row">
+            <span class="hud-clause" id="hud-clause">第 001 条</span>
+            <span class="hud-badge" id="hud-badge">阅读中</span>
+          </div>
+          <div class="hud-meta">
+            <span class="hud-meta-item" id="hud-best">最佳 第 001 条</span>
+            <span class="hud-dot" aria-hidden="true">·</span>
+            <span class="hud-meta-item" id="hud-smashed">击碎 0</span>
+            <span class="hud-dot" aria-hidden="true">·</span>
+            <span class="hud-meta-item" id="hud-speed">1.0×</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="mini-progress-wrap" aria-hidden="true">
+            <span class="mini-progress-label" id="mini-left-label">001</span>
+            <div class="mini-progress-bar">
+              <div class="mini-progress-fill" id="mini-progress-fill"></div>
+            </div>
+            <span class="mini-progress-label" id="mini-right-label">999</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button
+            type="button"
+            class="hud-btn"
+            id="btn-mute"
+            title="静音 / 开启音效 (M)"
+            aria-label="切换音效"
+            aria-pressed="false"
+          >
+            <span class="hud-btn-label" id="btn-mute-label">SFX</span>
+            <kbd>M</kbd>
+          </button>
+          <button
+            type="button"
+            class="hud-btn"
+            id="btn-pause"
+            title="暂停 / 继续 (P / Esc)"
+            aria-label="暂停游戏"
+          >
+            <span class="hud-btn-label" id="btn-pause-label">PAUSE</span>
+            <kbd>P</kbd>
+          </button>
+          <button
+            type="button"
+            class="hud-btn"
+            id="btn-restart"
+            title="重新开始 (R)"
+            aria-label="重新开始"
+          >
+            <span class="hud-btn-label">RESET</span>
+            <kbd>R</kbd>
+          </button>
+        </div>
+      </header>
+
+      <!-- Transient Milestone / Smash Toast -->
+      <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+      <!-- Subtle On-Screen Controls Hint (fades after steering & jumping) -->
+      <div class="controls-hint" id="controls-hint" aria-hidden="true">
+        <span class="controls-desktop">鼠标拖拽 / ← → / A D 左右切线 · 点击 / 空格 / ↑ 跳跃</span>
+        <span class="controls-mobile">左右滑动切线 · 轻点跳跃</span>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="pause-overlay" hidden>
+        <div class="pause-card">
+          <p class="dialog-code">STATUS · PAUSED</p>
+          <h2 class="pause-title">协议阅读已暂停</h2>
+          <p class="pause-sub" id="pause-sub">当前进度 第 001 条</p>
+          <div class="pause-actions">
+            <button type="button" class="btn-primary" id="btn-resume">继续滑行</button>
+            <button type="button" class="btn-secondary" id="btn-pause-restart">重新滑行</button>
+            <button type="button" class="btn-link" id="btn-pause-disguise">返回用户协议伪装页</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Native <dialog> for Game Over -->
+      <dialog id="gameover-dialog" class="gameover-dialog" aria-labelledby="gameover-title">
+        <div class="dialog-surface">
+          <div class="dialog-header">
+            <span class="dialog-code" id="gameover-code">ERR_DISAGREE</span>
+            <span class="dialog-milestone-tag" id="gameover-milestone" hidden>已同意 · 200 OK</span>
+          </div>
+
+          <h2 class="dialog-title" id="gameover-title">不同意 · 止步于第 001 条</h2>
+          <p class="dialog-subtitle" id="gameover-subtitle">
+            在签字之前撞上了免责声明高墙。
+          </p>
+
+          <dl class="stats-grid">
+            <div class="stat-cell">
+              <dt class="stat-label">到达条款</dt>
+              <dd class="stat-value" id="stat-clause">第 001 条</dd>
+            </div>
+            <div class="stat-cell">
+              <dt class="stat-label">
+                最佳条款
+                <span class="new-record-badge" id="stat-new-record" hidden>NEW</span>
+              </dt>
+              <dd class="stat-value" id="stat-best">第 001 条</dd>
+            </div>
+            <div class="stat-cell">
+              <dt class="stat-label">击碎霸王条款</dt>
+              <dd class="stat-value" id="stat-smashed">0</dd>
+            </div>
+          </dl>
+
+          <div class="dialog-actions">
+            <button type="button" class="btn-primary" id="btn-retry" autofocus>
+              继续滑行
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

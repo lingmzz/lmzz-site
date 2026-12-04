@@ -1,36 +1,41 @@
 # lmzz-site
 
-四个用 Vite 和 Three.js 做的网页小游戏。每个项目都可以单独运行。
+`lmzz-top` 是一个藏着 9 个游戏的网页盲盒。打开首页会随机出现一种伪装页面。找到彩蛋后，可以在图鉴里重玩已发现的游戏，或抽下一个盲盒。发现和通关记录保存在当前浏览器。[打开游戏合集](https://lmzz.top/)
 
 ## 游戏列表
 
-| 项目 | 玩法 |
+| 游戏 | 入口参数 |
 | --- | --- |
-| [lmzz-breakout](./lmzz-breakout) | 从一张假 404 页面进入 3D 打砖块。点进游戏后按空格发球，一共有 7 关。 |
-| [lmzz-cursor](./lmzz-cursor) | 《别碰我的光标》。从空白页开始，移动光标和闪现，躲开追过来的界面元素。 |
-| [lmzz-loading99](./lmzz-loading99) | 《卡在 99% 的加载条》。点击进度条进入 3D 跑酷，跳跃和下坠都能用来处理障碍。 |
-| [lmzz-nothing](./lmzz-nothing) | 从一句「这里什么都没有」开始的 3D 解谜游戏，共 8 章。 |
+| [404 升维打砖块](./lmzz-top/games/breakout) | `?game=breakout` |
+| [这里什么都没有](./lmzz-top/games/nothing) | `?game=nothing` |
+| [卡在 99% 的加载条](./lmzz-top/games/loading99) | `?game=loading99` |
+| [别碰我的光标](./lmzz-top/games/cursor) | `?game=cursor` |
+| [同意所有 Cookie](./lmzz-top/games/cookie) | `?game=cookie` |
+| [用户协议速降道](./lmzz-top/games/tos) | `?game=tos` |
+| [修好 HTTPS 锁](./lmzz-top/games/ssl) | `?game=ssl` |
+| [503 叠服务器机柜](./lmzz-top/games/stack) | `?game=stack` |
+| [搜索框 3D 弹珠台](./lmzz-top/games/pinball) | `?game=pinball` |
 
 ## 本地运行
 
-准备好 Git、Node.js 和 npm，再选一个项目启动。下面以打砖块为例。
+准备好 Git、Node.js 和 npm。游戏合集使用 Vite 和 Three.js，只需启动一个项目。
 
 ```bash
 git clone https://github.com/lingmzz/lmzz-site.git
-cd lmzz-site/lmzz-breakout
+cd lmzz-site/lmzz-top
 npm ci
 npm run dev
 ```
 
-用支持 WebGL 的浏览器打开终端显示的本地地址。想玩另一个游戏时，进入它的项目目录，再运行 `npm ci` 和 `npm run dev`。
+用支持 WebGL 的浏览器打开终端显示的本地地址。想直接打开某个游戏时，在首页地址后加上表里的入口参数。
 
 ## 构建和预览
 
-在任意一个项目目录运行以下命令。构建结果在该项目的 `dist/` 目录，第二条命令可以在本地预览构建版。
+在 `lmzz-top` 目录运行以下命令。构建结果在 `dist/`，第二条命令可以在本地预览构建版。
 
 ```bash
 npm run build
 npm run preview
 ```
 
-`lmzz-breakout` 还提供了 `npm run publish:site`，供已有站点 SSH 权限的维护者发布该游戏。[查看发布脚本](./lmzz-breakout/scripts/publish-site.mjs)
+`npm run publish:site` 供已配置站点 SSH 访问的维护者发布整个合集。脚本会构建网页，检查首页和所有游戏入口，验证失败时恢复上一版。[查看发布脚本](./lmzz-top/scripts/publish-site.mjs)

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>lmzz.top</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Crect x='5' y='11' width='22' height='10' fill='none' stroke='%23111111' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23111111'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <!-- Full-viewport 3D Pinball Stage -->
+    <canvas id="game-canvas" aria-label="3D Minimalist Pinball Canvas"></canvas>
+
+    <!-- Ultra-Minimal Search Box Disguise Layer -->
+    <main id="disguise-page" class="disguise-page">
+      <div class="disguise-core">
+        <h1 class="wordmark">lmzz.top</h1>
+
+        <div id="search-shell" class="search-shell">
+          <form id="search-form" class="search-form" autocomplete="off" novalidate>
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              placeholder="搜索 lmzz.top..."
+              aria-label="搜索 lmzz.top"
+              spellcheck="false"
+            />
+            <button id="search-btn" class="search-btn" type="submit">搜索</button>
+          </form>
+          <!-- Procedural Bottom Crack SVG (revealed progressively on clicks 2-6) -->
+          <svg
+            id="crack-svg"
+            class="crack-svg"
+            viewBox="0 0 480 28"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              id="crack-path-main"
+              d="M 140 2 L 196 4 L 222 10 L 244 6 L 268 15 L 298 8 L 336 3"
+              fill="none"
+              stroke="#111111"
+              stroke-width="1.5"
+              stroke-linecap="square"
+            />
+            <path
+              id="crack-path-branch"
+              d="M 222 10 L 210 22 M 268 15 L 284 25 M 244 6 L 248 19"
+              fill="none"
+              stroke="#111111"
+              stroke-width="1.2"
+              stroke-linecap="square"
+            />
+          </svg>
+        </div>
+
+        <p id="search-status" class="search-status" aria-live="polite"></p>
+      </div>
+
+      <!-- Falling characters detached from the cracking search box -->
+      <div id="falling-chars" class="falling-chars" aria-hidden="true"></div>
+
+      <p id="idle-hint" class="idle-hint" aria-hidden="true">按 Enter 或点击搜索</p>
+    </main>
+
+    <!-- Minimal Editorial HUD (Shown once awakened) -->
+    <header id="hud" class="hud" hidden>
+      <div class="hud-left">
+        <div class="hud-metric">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-score">000000</span>
+        </div>
+        <div class="hud-metric hud-best-wrap">
+          <span class="hud-label">BEST</span>
+          <span id="hud-best" class="hud-best">000000</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-targets" class="hud-targets" aria-label="LMZZ Targets">
+          <span class="target-pill" data-idx="0">L</span>
+          <span class="target-pill" data-idx="1">M</span>
+          <span class="target-pill" data-idx="2">Z</span>
+          <span class="target-pill" data-idx="3">Z</span>
+        </div>
+        <span id="hud-multiball" class="hud-multiball" hidden>MULTIBALL ×2</span>
+      </div>
+
+      <div class="hud-right">
+        <div id="hud-balls" class="hud-balls" aria-label="Balls remaining"></div>
+        <button id="btn-mute" class="hud-icon-btn" type="button" aria-label="静音切换 (M)" title="声音开关 (M)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <path class="sound-mute-x" d="M22 9l-6 6M16 9l6 6"></path>
+          </svg>
+        </button>
+        <button id="btn-restart" class="hud-icon-btn" type="button" aria-label="重新开始 (R)" title="重新开始 (R)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Event Banner (Multiball, Clear, etc.) -->
+    <div id="event-banner" class="event-banner" hidden aria-live="polite">
+      <p id="event-banner-title" class="event-banner-title">200 OK · MULTIBALL!</p>
+      <p id="event-banner-sub" class="event-banner-sub">+1000 JACKPOT</p>
+    </div>
+
+    <!-- Launch Hint when ball rests in plunger lane -->
+    <p id="launch-hint" class="launch-hint" hidden>按空格或轻点屏幕发射</p>
+
+    <!-- Subtle Bottom Controls Guide -->
+    <footer id="controls-hint" class="controls-hint" hidden>
+      <span class="controls-desktop">← / A / Z 左挡板 &nbsp;·&nbsp; → / D / / 右挡板 &nbsp;·&nbsp; SPACE 发球</span>
+      <span class="controls-touch">按住左半屏 · 左挡板 &nbsp;|&nbsp; 按住右半屏 · 右挡板</span>
+    </footer>
+
+    <!-- Native Game Over Dialog -->
+    <dialog id="result-dialog" class="result-dialog">
+      <div class="result-card">
+        <p class="result-kicker">NO MORE RESULTS</p>
+        <h2 class="result-title">本局结束</h2>
+        <p id="result-note" class="result-note">搜索框已清空，所有弹珠均已落回虚空。</p>
+
+        <dl class="result-stats">
+          <div>
+            <dt>最终得分</dt>
+            <dd id="stat-score">0</dd>
+          </div>
+          <div>
+            <dt>最高纪录</dt>
+            <dd id="stat-best">0</dd>
+          </div>
+          <div>
+            <dt>触发多球</dt>
+            <dd id="stat-multiballs">0</dd>
+          </div>
+        </dl>
+
+        <div class="result-actions">
+          <button id="btn-play-again" class="btn-primary" type="button">再打一局</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

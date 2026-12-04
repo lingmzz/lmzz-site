@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <title>lmzz.top</title>
+  </head>
+  <body>
+    <div id="app" class="stage" data-phase="blank">
+      <!-- Three.js WebGL Stage -->
+      <canvas id="game-canvas" aria-label="别碰我的光标 3D 交互画布"></canvas>
+
+      <!-- Phase 0 Deceptive Blank Page Watermark -->
+      <div id="blank-watermark" class="blank-watermark" aria-hidden="true">
+        <span>lmzz.top</span>
+      </div>
+
+      <!-- Floating In-World Score / Event Callouts -->
+      <div id="callout-layer" class="callout-layer" aria-live="polite" aria-atomic="false"></div>
+
+      <!-- Minimal Editorial Top HUD (hidden during Phase 0) -->
+      <header id="hud" class="hud" aria-hidden="true">
+        <div class="hud-group hud-left">
+          <span class="hud-brand">lmzz.top</span>
+          <span class="hud-divider" aria-hidden="true">/</span>
+          <span id="hud-wave" class="hud-wave">Wave 1</span>
+          <div id="hud-hp" class="hud-hp" role="status" aria-label="剩余护盾 3 / 3">
+            <span class="hp-dot is-active"></span>
+            <span class="hp-dot is-active"></span>
+            <span class="hp-dot is-active"></span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-metric">
+            <span class="metric-label">TIME</span>
+            <span id="hud-time" class="metric-value">00.0s</span>
+          </div>
+          <div class="hud-metric">
+            <span class="metric-label">SCORE</span>
+            <span id="hud-score" class="metric-value">0</span>
+          </div>
+          <span id="hud-combo" class="hud-combo" hidden>×2</span>
+        </div>
+
+        <div class="hud-group hud-right">
+          <button
+            id="btn-dash"
+            type="button"
+            class="dash-pill is-ready"
+            title="闪现冲刺 (点击 / 空格)"
+            aria-label="闪现冲刺"
+          >
+            <span class="dash-dot" aria-hidden="true"></span>
+            <span class="dash-label">BLINK</span>
+            <span class="dash-track" aria-hidden="true">
+              <span id="dash-bar" class="dash-bar"></span>
+            </span>
+          </button>
+
+          <button
+            id="btn-mute"
+            type="button"
+            class="hud-btn"
+            title="切换音效 (M)"
+            aria-label="切换音效"
+            aria-pressed="false"
+          >
+            <span id="mute-label">SFX</span>
+          </button>
+
+          <button
+            id="btn-pause"
+            type="button"
+            class="hud-btn"
+            title="暂停 (P / Esc)"
+            aria-label="暂停游戏"
+          >
+            II
+          </button>
+
+          <button
+            id="btn-reset"
+            type="button"
+            class="hud-btn"
+            title="重新开始 (R)"
+            aria-label="重新开始"
+          >
+            ↻
+          </button>
+        </div>
+      </header>
+
+      <!-- Subtle Wave Banner -->
+      <div id="wave-banner" class="wave-banner" aria-live="polite"></div>
+
+      <!-- Brief First-Run Control Hint -->
+      <div id="hint-bar" class="hint-bar" aria-hidden="true"></div>
+
+      <!-- Pause Veil -->
+      <div id="pause-overlay" class="pause-overlay" hidden>
+        <div class="pause-card" role="region" aria-label="游戏已暂停">
+          <p class="modal-kicker">PAUSED · 暂停</p>
+          <h2 class="modal-title">光标暂离桌面</h2>
+          <p class="modal-subtitle">按 P / Esc 继续躲避失控 UI 的追捕</p>
+          <div class="modal-actions">
+            <button id="btn-resume" type="button" class="btn-primary">继续逃亡</button>
+            <button id="btn-pause-restart" type="button" class="btn-secondary">重新开始</button>
+            <button id="btn-pause-blank" type="button" class="btn-ghost">返回空白页</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Native <dialog> Game Over Modal -->
+      <dialog id="gameover-dialog" class="gameover-dialog" aria-labelledby="gameover-title">
+        <div class="dialog-inner">
+          <div class="dialog-header">
+            <p class="modal-kicker">CURSOR CAPTURED · 光标已被没收</p>
+            <h2 id="gameover-title" class="modal-title">别碰我的光标</h2>
+            <p id="gameover-reason" class="modal-subtitle">失控的界面元素终究追上了你。</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-cell">
+              <span class="stat-label">SURVIVED</span>
+              <strong id="stat-time" class="stat-value">00.0s</strong>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">FINAL SCORE</span>
+              <strong id="stat-score" class="stat-value">0</strong>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">BEST SCORE</span>
+              <strong id="stat-best" class="stat-value">0</strong>
+              <span id="stat-best-badge" class="best-badge" hidden>NEW</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">WRECKED</span>
+              <strong id="stat-wrecked" class="stat-value">0</strong>
+            </div>
+          </div>
+
+          <div class="dialog-meta">
+            <span id="stat-wave">Wave 1</span>
+            <span aria-hidden="true">·</span>
+            <span id="stat-max-combo">Max Combo ×1</span>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-reclaim" type="button" class="btn-primary" autofocus>夺回光标</button>
+            <button id="btn-return-blank" type="button" class="btn-secondary">返回空白页</button>
+          </div>
+          <p class="dialog-shortcut">快捷键：Enter / R 夺回光标</p>
+        </div>
+      </dialog>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

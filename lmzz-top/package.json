@@ -1,0 +1,18 @@
+{
+  "name": "lmzz-top",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "publish:site": "node scripts/publish-site.mjs"
+  },
+  "dependencies": {
+    "three": "^0.165.0"
+  },
+  "devDependencies": {
+    "vite": "^4.5.3"
+  }
+}

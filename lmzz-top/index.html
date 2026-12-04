@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>lmzz.top</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%23111111'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <iframe
+      id="game-frame"
+      class="game-frame"
+      title="lmzz.top"
+      allow="autoplay"
+    ></iframe>
+
+    <!-- Zero-spoiler: hidden until the visitor discovers at least 1 Easter egg -->
+    <button
+      id="collection-pill"
+      class="collection-pill"
+      type="button"
+      hidden
+      aria-label="打开彩蛋图鉴"
+    >
+      <span class="pill-dot" aria-hidden="true"></span>
+      <span id="pill-text" class="mono tabular">彩蛋 1 / 9</span>
+    </button>
+
+    <!-- Transient discovery / clear toast -->
+    <div id="hub-toast" class="hub-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Gallery-White Easter Egg Collection Drawer -->
+    <dialog id="collection-dialog" class="collection-dialog" aria-labelledby="collection-title">
+      <div class="collection-card">
+        <div class="collection-head">
+          <div>
+            <h2 id="collection-title" class="collection-title">lmzz.top · 空白页盲盒图鉴</h2>
+            <p id="collection-sub" class="collection-sub mono tabular">已发现 0 / 9 · 已通关 0 / 9</p>
+          </div>
+          <button id="btn-close-dialog" class="close-btn" type="button" aria-label="关闭图鉴">✕</button>
+        </div>
+
+        <div id="collection-grid" class="collection-grid"></div>
+
+        <div class="collection-footer">
+          <button id="btn-next-box" class="btn-primary" type="button">抽下一个盲盒</button>
+          <button id="btn-reset-progress" class="btn-ghost" type="button">重置图鉴</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>503 Service Unavailable</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Crect x='6' y='8' width='20' height='5' fill='%23111111'/%3E%3Crect x='6' y='15' width='20' height='5' fill='%23111111'/%3E%3Crect x='6' y='22' width='20' height='4' fill='%232563eb'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <canvas id="game-canvas" aria-label="3D Architectural Server Rack Stacker"></canvas>
+
+    <!-- Authentic Minimalist 503 Server Maintenance Disguise -->
+    <main id="disguise-page" class="disguise-page" aria-live="polite">
+      <div id="disguise-inner" class="disguise-inner">
+        <h1 id="disguise-heading" class="disguise-h1">503 Service Unavailable</h1>
+        <hr id="disguise-rule" class="disguise-rule" />
+        <p id="disguise-status" class="disguise-p">lmzz.top 服务器正在维护，请稍后再试。</p>
+        <p id="disguise-telemetry" class="disguise-telemetry" aria-hidden="true"></p>
+      </div>
+      <div id="disguise-sparks" class="disguise-sparks" aria-hidden="true"></div>
+    </main>
+
+    <!-- Whisper-quiet interaction cue after idle on disguise page -->
+    <p id="idle-hint" class="idle-hint" aria-hidden="true">click anywhere</p>
+
+    <!-- Minimal Editorial HUD (Revealed on awakening) -->
+    <header id="hud" class="hud" hidden>
+      <div class="hud-left">
+        <span id="hud-service" class="hud-service">RACK 00</span>
+        <span id="hud-server-state" class="hud-server-state">503 MAINT</span>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-floor-row">
+          <span id="hud-floor" class="hud-floor">00F</span>
+          <span id="hud-streak" class="hud-streak" hidden>PERFECT ×1</span>
+        </div>
+        <span id="hud-best" class="hud-best">BEST 00F</span>
+      </div>
+
+      <div class="hud-right">
+        <button
+          id="btn-mute"
+          class="hud-icon-btn"
+          type="button"
+          aria-label="声音开关 (M)"
+          title="声音开关 (M)"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <path class="sound-mute-x" d="M22 9l-6 6M16 9l6 6"></path>
+          </svg>
+        </button>
+        <button
+          id="btn-restart"
+          class="hud-icon-btn"
+          type="button"
+          aria-label="重建机柜 (R)"
+          title="重建机柜 (R)"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Feedback Callouts -->
+    <div id="callout-layer" class="callout-layer" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Floor 15 Online Milestone Toast -->
+    <div id="milestone-toast" class="milestone-toast" role="status" aria-live="polite" hidden>
+      <span class="milestone-dot" aria-hidden="true"></span>
+      <span id="milestone-text">15F · 200 OK SERVER ONLINE!</span>
+    </div>
+
+    <!-- Subtle Drop Cue on Floor 1 -->
+    <p id="drop-hint" class="drop-hint" hidden>点击或按空格放置刀片</p>
+
+    <!-- Native Game Over Dialog -->
+    <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title">
+      <div class="result-card">
+        <div class="result-kicker-row">
+          <span class="result-kicker">lmzz.top · RACK TELEMETRY</span>
+          <span id="result-online-pill" class="result-online-pill" hidden>200 OK</span>
+        </div>
+        <h2 id="result-title" class="result-title">503 CRASHED</h2>
+        <p id="result-subtitle" class="result-subtitle">机柜在第 00 层倒塌</p>
+
+        <dl class="result-stats">
+          <div>
+            <dt>堆叠层数</dt>
+            <dd id="stat-floors">00F</dd>
+          </div>
+          <div>
+            <dt>最高纪录</dt>
+            <dd id="stat-best">00F</dd>
+          </div>
+          <div>
+            <dt>最高连击</dt>
+            <dd id="stat-streak">×0</dd>
+          </div>
+        </dl>
+
+        <div class="result-actions">
+          <button id="btn-play-again" class="btn-primary" type="button">重建机柜</button>
+          <button id="btn-back-disguise" class="btn-link" type="button">还原 503 维护页</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
