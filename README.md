@@ -37,5 +37,3 @@ npm run dev
 npm run build
 npm run preview
 ```
-
-`npm run publish:site` 供已配置站点 SSH 访问的维护者发布整个合集。脚本会构建网页，检查首页和所有游戏入口，验证失败时恢复上一版。[查看发布脚本](./lmzz-top/scripts/publish-site.mjs)
